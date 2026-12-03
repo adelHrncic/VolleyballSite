@@ -15,8 +15,12 @@ module.exports = async function (req, res) {
 
   const username = String(body && body.username ? body.username : '').trim();
   const password = String(body && body.password ? body.password : '').trim();
-  const validUsername = process.env.ADMIN_USERNAME || 'admin123';
-  const validPassword = process.env.ADMIN_PASSWORD || 'Volleyball339';
+  const validUsername = process.env.ADMIN_USERNAME;
+  const validPassword = process.env.ADMIN_PASSWORD;
+
+  if (!validUsername || !validPassword) {
+    return res.status(500).json({ ok: false, error: 'Admin credentials are not configured.' });
+  }
 
   if (username !== validUsername || password !== validPassword) {
     return res.status(401).json({ ok: false, error: 'Invalid username or password.' });

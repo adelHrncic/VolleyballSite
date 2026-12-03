@@ -139,6 +139,18 @@
       ].join('');
     }
 
+    function ensureListItems(form, listName, prefix, count) {
+      var container = document.querySelector('[data-list-container="' + listName + '"]');
+      if (!container) return;
+
+      var indexes = getListIndexes(form, prefix);
+      while (indexes.length < count) {
+        var nextIndex = indexes.length ? Math.max.apply(null, indexes) + 1 : 1;
+        container.insertAdjacentHTML("beforeend", createListItemMarkup(listName, nextIndex));
+        indexes = getListIndexes(form, prefix);
+      }
+    }
+
     if (listName === "faq") {
       return [
         '<label>FAQ ' + index + ' Question<input type="text" name="faq' + index + 'Question"></label>',
@@ -248,6 +260,10 @@
   }
 
   function hydrateForm(form, data) {
+    ensureListItems(form, "players", "player", (data.teamMembers || []).length);
+    ensureListItems(form, "gallery", "gallery", (data.galleryImages || []).length);
+    ensureListItems(form, "faq", "faq", (data.faqItems || []).length);
+
     addValue(form, "brandName", data.brandName);
     addValue(form, "heroKicker", data.heroKicker);
     addValue(form, "heroTitleLine1", data.heroTitleLine1);
@@ -405,6 +421,7 @@
     }
 
     document.getElementById("saveMessage").textContent = "Saved successfully. Refresh the homepage to preview it.";
+    document.getElementById("saveState").textContent = "Published";
   }
 
   async function handleLogin(event) {
@@ -484,6 +501,55 @@
     });
 
     logoutButton.addEventListener("click", handleLogout);
+
+    document.querySelectorAll(".section-nav button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll(".section-nav button").forEach(function (item) {
+          item.classList.remove("active");
+        });
+        button.classList.add("active");
+
+        document.querySelectorAll(".editor-section").forEach(function (section) {
+          section.classList.toggle("active", section.dataset.editorSection === button.dataset.section);
+        });
+
+        document.getElementById("editorTitle").textContent = button.textContent;
+        document.querySelector(".editor-scroll").scrollTop = 0;
+      });
+    });
+
+    document.querySelectorAll(".device-switch button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll(".device-switch button").forEach(function (item) {
+          item.classList.remove("active");
+        });
+        button.classList.add("active");
+        var frame = document.getElementById("previewFrame");
+        frame.className = "preview-frame";
+        if (button.dataset.device !== "desktop") frame.classList.add(button.dataset.device);
+      });
+    });
+
+    function refreshPreview() {
+      var frame = document.getElementById("previewFrame");
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage({
+        type: "volleyball-preview",
+        data: readForm(editorForm)
+      }, window.location.origin);
+      document.getElementById("saveState").textContent = "Unsaved changes";
+    }
+
+    editorForm.addEventListener("input", refreshPreview);
+    editorForm.addEventListener("change", refreshPreview);
+    document.getElementById("previewFrame").addEventListener("load", refreshPreview);
+
+    var discardButton = document.getElementById("discardButton");
+    discardButton.addEventListener("click", function () {
+      hydrateForm(editorForm, getStored());
+      document.getElementById("saveState").textContent = "All changes saved locally";
+      refreshPreview();
+    });
   }
 
   if (document.readyState === "loading") {
