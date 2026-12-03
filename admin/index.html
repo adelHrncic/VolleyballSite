@@ -1,375 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Volleyball Site Admin</title>
-    <style>
-      :root {
-        --bg: #050914;
-        --panel: #111827;
-        --panel-soft: #172033;
-        --line: rgba(255,255,255,0.12);
-        --accent: #3d5bff;
-        --text: #ecf3ff;
-        --muted: #b7c7e6;
-        --success: #7ef0b8;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        font-family: Arial, Helvetica, sans-serif;
-        background: radial-gradient(circle at top, #142447 0%, var(--bg) 60%);
-        color: var(--text);
-        padding: 2rem;
-      }
-      a { color: inherit; text-decoration: none; }
-      .admin-shell {
-        max-width: 1100px;
-        margin: 0 auto;
-        border: 1px solid var(--line);
-        background: rgba(17, 24, 39, 0.9);
-        box-shadow: 0 24px 64px rgba(0,0,0,0.3);
-      }
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 1.25rem 1.5rem;
-        border-bottom: 1px solid var(--line);
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .brand-mark {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.7), rgba(255,255,255,0) 40%), #3d5bff;
-      }
-      .topbar nav {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-      }
-      .topbar a,
-      .topbar button {
-        border: 1px solid var(--line);
-        background: transparent;
-        color: var(--text);
-        padding: 0.6rem 0.9rem;
-        cursor: pointer;
-      }
-      .topbar button:hover,
-      .topbar a:hover { background: rgba(255,255,255,0.04); }
-      .panel {
-        padding: 1.5rem;
-      }
-      .login-box,
-      .editor-box {
-        background: rgba(255,255,255,0.02);
-        border: 1px solid var(--line);
-        padding: 1.5rem;
-      }
-      .login-box {
-        max-width: 420px;
-        margin: 2rem auto;
-      }
-      .login-box h1,
-      .editor-box h1 {
-        margin: 0 0 1rem;
-        font-size: 1.4rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .muted {
-        color: var(--muted);
-        line-height: 1.6;
-        margin: 0 0 1rem;
-      }
-      form {
-        display: grid;
-        gap: 1rem;
-      }
-      label {
-        display: grid;
-        gap: 0.45rem;
-        font-size: 0.82rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      input, textarea {
-        width: 100%;
-        border: 1px solid var(--line);
-        background: rgba(255,255,255,0.02);
-        color: var(--text);
-        padding: 0.8rem 0.9rem;
-        font: inherit;
-      }
-      textarea { min-height: 110px; resize: vertical; }
-      .two-col {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-      }
-      .inline-row {
-        display: flex;
-        gap: 0.75rem;
-        align-items: center;
-      }
-      button[type="submit"],
-      .primary {
-        background: var(--accent);
-        border: 1px solid var(--accent);
-        color: white;
-        padding: 0.8rem 1rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .secondary {
-        background: transparent;
-        border: 1px solid var(--line);
-        color: var(--text);
-        padding: 0.8rem 1rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .status {
-        min-height: 1.2rem;
-        font-size: 0.85rem;
-        color: var(--success);
-      }
-      .status.error {
-        color: #ff8d8d;
-      }
-      [hidden] { display: none !important; }
-      .section-header {
-        margin: 1.25rem 0 0.75rem;
-        font-size: 0.8rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .editor-welcome {
-        display: grid;
-        gap: 1rem;
-        padding: 1rem 1.1rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--line);
-        background: rgba(61, 91, 255, 0.08);
-      }
-      .editor-welcome h2 {
-        margin: 0;
-        font-size: 1.05rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-      }
-      .quick-tips {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 0.75rem;
-        margin: 0;
-        padding-left: 1.25rem;
-        color: var(--muted);
-      }
-      .field-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 1rem;
-      }
-      @media (max-width: 760px) {
-        .two-col { grid-template-columns: 1fr; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="admin-shell">
-      <div class="topbar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span>Site Admin</span>
-        </div>
-        <nav>
-          <a href="../">View Site</a>
-          <button type="button" id="logoutButton" hidden>Log Out</button>
-        </nav>
-      </div>
-
-      <div class="panel">
-        <div id="loginView" class="login-box">
-          <h1>Admin Login</h1>
-          <p class="muted">Use the hardcoded client credentials to update the site content and media.</p>
-          <form id="loginForm">
-            <label>
-              Username
-              <input type="text" name="username" autocomplete="username" required />
-            </label>
-            <label>
-              Password
-              <input type="password" name="password" autocomplete="current-password" required />
-            </label>
-            <button type="submit" class="primary">Log In</button>
-            <div id="loginMessage" class="status error" aria-live="polite"></div>
-          </form>
-        </div>
-
-        <div id="editorView" class="editor-box" hidden>
-          <h1>Content Editor</h1>
-          <p class="muted">Update the site copy, upload media, and save when you are happy with the page.</p>
- 
-          <form id="editorForm">
-            <div class="section-header">Header</div>
-            <div class="field-grid">
-              <label>Brand Name<input type="text" name="brandName"></label>
-              <label>Hero Kicker<input type="text" name="heroKicker"></label>
-              <label>Hero Title Line 1<input type="text" name="heroTitleLine1"></label>
-              <label>Hero Title Line 2<input type="text" name="heroTitleLine2"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">Hero Tagline<textarea name="heroTagline"></textarea></label>
-              <label style="grid-column: 1 / -1;">Background Video URL <small style="letter-spacing: normal; text-transform: none; color: var(--muted);">Use a small MP4 URL or a direct file link for a faint, looping background clip.</small><input type="text" name="heroVideoUrl" placeholder="https://example.com/video.mp4"></label>
-              <label style="grid-column: 1 / -1;">Browse video file<input type="file" class="media-upload" accept="video/*" data-target="heroVideoUrl"></label>
-            </div>
-
-            <div class="section-header">Newsletter</div>
-            <div class="field-grid">
-              <label>Signup Title<input type="text" name="signupTitle"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">Signup Description<textarea name="signupDescription"></textarea></label>
-              <label>Success Message<input type="text" name="signupSuccess"></label>
-            </div>
-
-            <div class="section-header">About</div>
-            <div class="field-grid">
-              <label>About Title<input type="text" name="aboutTitle"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">About Description<textarea name="aboutDescription"></textarea></label>
-            </div>
-
-            <div class="section-header">Gallery</div>
-            <div class="field-grid">
-              <label>Gallery Title<input type="text" name="galleryTitle"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">Gallery Description<textarea name="galleryDescription"></textarea></label>
-            </div>
-
-            <div class="section-header">FAQ</div>
-            <div class="inline-row" style="margin-bottom: 1rem;">
-              <button type="button" class="secondary add-list-item" data-list="faq">Add Another FAQ</button>
-              <button type="button" class="secondary remove-list-item" data-list="faq">Remove Last FAQ</button>
-            </div>
-            <div class="field-grid" data-list-container="faq">
-              <label>FAQ Title<input type="text" name="faqTitle"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">FAQ Intro<textarea name="faqIntro"></textarea></label>
-              <label>FAQ 1 Question<input type="text" name="faq1Question"></label>
-              <label>FAQ 1 Answer<textarea name="faq1Answer"></textarea></label>
-              <label>FAQ 2 Question<input type="text" name="faq2Question"></label>
-              <label>FAQ 2 Answer<textarea name="faq2Answer"></textarea></label>
-              <label>FAQ 3 Question<input type="text" name="faq3Question"></label>
-              <label>FAQ 3 Answer<textarea name="faq3Answer"></textarea></label>
-              <label>FAQ 4 Question<input type="text" name="faq4Question"></label>
-              <label>FAQ 4 Answer<textarea name="faq4Answer"></textarea></label>
-              <label>FAQ 5 Question<input type="text" name="faq5Question"></label>
-              <label>FAQ 5 Answer<textarea name="faq5Answer"></textarea></label>
-            </div>
-
-            <div class="section-header">Contact</div>
-            <div class="field-grid">
-              <label>Contact Title<input type="text" name="contactTitle"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">Contact Description<textarea name="contactDescription"></textarea></label>
-              <label>Email<input type="text" name="email"></label>
-              <label>Phone<input type="text" name="phone"></label>
-              <label>Home Court<input type="text" name="homeCourt"></label>
-              <label>Practice Info<input type="text" name="practice"></label>
-              <label>Social 1 Label<input type="text" name="social1Label"></label>
-              <label>Social 1 URL<input type="text" name="social1Url"></label>
-              <label>Social 2 Label<input type="text" name="social2Label"></label>
-              <label>Social 2 URL<input type="text" name="social2Url"></label>
-              <label>Social 3 Label<input type="text" name="social3Label"></label>
-              <label>Social 3 URL<input type="text" name="social3Url"></label>
-            </div>
-
-            <div class="section-header">Footer</div>
-            <div class="field-grid">
-              <label>Footer Name<input type="text" name="footerName"></label>
-              <label class="two-col" style="grid-column: 1 / -1;">Footer Copy<textarea name="footerCopy"></textarea></label>
-            </div>
-
-            <div class="section-header">Player Cards</div>
-            <div class="inline-row" style="margin-bottom: 1rem;">
-              <button type="button" class="secondary add-list-item" data-list="players">Add Another Player</button>
-              <button type="button" class="secondary remove-list-item" data-list="players">Remove Last Player</button>
-            </div>
-            <div class="field-grid" data-list-container="players">
-              <label>Player 1 Name<input type="text" name="player1Name"></label>
-              <label>Player 1 Role<input type="text" name="player1Role"></label>
-              <label>Player 1 Photo<input type="text" name="player1Photo"><input type="file" class="media-upload" accept="image/*" data-target="player1Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 1 Bio<textarea name="player1Bio"></textarea></label>
-
-              <label>Player 2 Name<input type="text" name="player2Name"></label>
-              <label>Player 2 Role<input type="text" name="player2Role"></label>
-              <label>Player 2 Photo<input type="text" name="player2Photo"><input type="file" class="media-upload" accept="image/*" data-target="player2Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 2 Bio<textarea name="player2Bio"></textarea></label>
-
-              <label>Player 3 Name<input type="text" name="player3Name"></label>
-              <label>Player 3 Role<input type="text" name="player3Role"></label>
-              <label>Player 3 Photo<input type="text" name="player3Photo"><input type="file" class="media-upload" accept="image/*" data-target="player3Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 3 Bio<textarea name="player3Bio"></textarea></label>
-
-              <label>Player 4 Name<input type="text" name="player4Name"></label>
-              <label>Player 4 Role<input type="text" name="player4Role"></label>
-              <label>Player 4 Photo<input type="text" name="player4Photo"><input type="file" class="media-upload" accept="image/*" data-target="player4Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 4 Bio<textarea name="player4Bio"></textarea></label>
-
-              <label>Player 5 Name<input type="text" name="player5Name"></label>
-              <label>Player 5 Role<input type="text" name="player5Role"></label>
-              <label>Player 5 Photo<input type="text" name="player5Photo"><input type="file" class="media-upload" accept="image/*" data-target="player5Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 5 Bio<textarea name="player5Bio"></textarea></label>
-
-              <label>Player 6 Name<input type="text" name="player6Name"></label>
-              <label>Player 6 Role<input type="text" name="player6Role"></label>
-              <label>Player 6 Photo<input type="text" name="player6Photo"><input type="file" class="media-upload" accept="image/*" data-target="player6Photo"></label>
-              <label style="grid-column: 1 / -1;">Player 6 Bio<textarea name="player6Bio"></textarea></label>
-            </div>
-
-            <div class="section-header">Gallery Images</div>
-            <div class="inline-row" style="margin-bottom: 1rem;">
-              <button type="button" class="secondary add-list-item" data-list="gallery">Add Another Photo</button>
-              <button type="button" class="secondary remove-list-item" data-list="gallery">Remove Last Photo</button>
-            </div>
-            <div class="field-grid" data-list-container="gallery">
-              <label>Gallery 1 Image<input type="text" name="gallery1Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery1Src"></label>
-              <label>Gallery 1 Alt Text<input type="text" name="gallery1Alt"></label>
-              <label>Gallery 2 Image<input type="text" name="gallery2Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery2Src"></label>
-              <label>Gallery 2 Alt Text<input type="text" name="gallery2Alt"></label>
-              <label>Gallery 3 Image<input type="text" name="gallery3Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery3Src"></label>
-              <label>Gallery 3 Alt Text<input type="text" name="gallery3Alt"></label>
-              <label>Gallery 4 Image<input type="text" name="gallery4Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery4Src"></label>
-              <label>Gallery 4 Alt Text<input type="text" name="gallery4Alt"></label>
-              <label>Gallery 5 Image<input type="text" name="gallery5Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery5Src"></label>
-              <label>Gallery 5 Alt Text<input type="text" name="gallery5Alt"></label>
-              <label>Gallery 6 Image<input type="text" name="gallery6Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery6Src"></label>
-              <label>Gallery 6 Alt Text<input type="text" name="gallery6Alt"></label>
-              <label>Gallery 7 Image<input type="text" name="gallery7Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery7Src"></label>
-              <label>Gallery 7 Alt Text<input type="text" name="gallery7Alt"></label>
-            </div>
-
-            <div class="inline-row">
-              <button type="submit" class="primary">Save Changes</button>
-              <a href="../" class="secondary" style="display: inline-block; text-align: center;">Preview Site</a>
-            </div>
-            <div id="saveMessage" class="status" aria-live="polite"></div>
-          </form>
-        </div>
-      </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volleyball Site Admin</title>
+  <style>
+    :root{--bg:#080b12;--sidebar:#111827;--panel:#151d2d;--panel2:#1b2538;--line:rgba(255,255,255,.09);--text:#edf3ff;--muted:#9baac8;--accent:#5b78ff;--success:#67dda4}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,textarea{font:inherit}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+    .login-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,#1b2d56,var(--bg) 55%)}
+    .login-box{width:min(420px,100%);padding:32px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.login-box h1{margin:0 0 8px}.login-box form{display:grid;gap:14px;margin-top:20px}.login-box label,.editor-section label{display:grid;gap:7px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.muted{color:var(--muted);line-height:1.55}
+    input,textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:#0c1220;color:var(--text);padding:11px 12px;outline:none}textarea{min-height:92px;resize:vertical}input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,120,255,.12)}
+    .primary,.secondary{border-radius:7px;padding:10px 13px;font-weight:800;cursor:pointer}.primary{border:1px solid var(--accent);background:var(--accent);color:white}.secondary{border:1px solid var(--line);background:transparent;color:var(--text)}
+    .status{min-height:20px;color:var(--success);font-size:13px}.status.error{color:#ff9a9a}
+    .admin-shell{height:100vh;display:grid;grid-template-columns:230px minmax(360px,520px) minmax(420px,1fr);overflow:hidden}.sidebar{background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column}.sidebar-brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);font-weight:800}.brand-mark{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#fff 0 18%,#5b78ff 19% 62%,#19223a 63%)}
+    .section-nav{padding:12px;display:grid;gap:4px}.section-nav button{border:0;border-radius:7px;background:transparent;color:var(--muted);text-align:left;padding:11px 12px;cursor:pointer}.section-nav button:hover,.section-nav button.active{background:var(--panel2);color:white}.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}.sidebar-footer a,.sidebar-footer button{width:100%;text-align:center}
+    .editor-pane{background:var(--panel);border-right:1px solid var(--line);min-width:0;display:flex;flex-direction:column}.editor-toolbar{height:64px;flex:none;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.editor-toolbar h1{font-size:17px;margin:0}.save-state{font-size:12px;color:var(--muted);margin-top:2px}
+    #editorForm{display:flex;flex-direction:column;min-height:0;flex:1}.editor-scroll{overflow:auto;padding:18px}.editor-section{display:none}.editor-section.active{display:block}.section-header{margin:0 0 16px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field-grid>.span-2{grid-column:1/-1}.editor-footer{flex:none;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .preview-pane{min-width:0;background:#05070c;display:flex;flex-direction:column}.preview-toolbar{height:64px;flex:none;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.preview-toolbar strong{font-size:13px}.device-switch{display:flex;gap:5px}.device-switch button{width:36px;height:34px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.device-switch button.active{background:var(--panel2);color:white}.preview-wrap{flex:1;padding:10px;overflow:hidden}.preview-frame{width:100%;height:100%;border:0;border-radius:8px;background:white;margin:auto}.preview-frame.tablet{max-width:768px}.preview-frame.mobile{max-width:390px}
+    .media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.media-item{height:92px;border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;background:#0c1220}.media-item img{width:100%;height:100%;object-fit:cover}
+    @media(max-width:1100px){.admin-shell{grid-template-columns:190px 420px minmax(300px,1fr)}}@media(max-width:900px){.admin-shell{grid-template-columns:180px 1fr}.preview-pane{display:none}.field-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-page">
+    <div class="login-box">
+      <h1>Site Admin</h1><p class="muted">Sign in to edit and publish your volleyball website.</p>
+      <form id="loginForm">
+        <label>Username<input type="text" name="username" autocomplete="username" required></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Log In</button>
+        <div id="loginMessage" class="status error" aria-live="polite"></div>
+      </form>
     </div>
+  </div>
 
-    <script src="app.js"></script>
-  </body>
+  <div id="editorView" class="admin-shell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark"></span><span>Volleyball Admin</span></div>
+      <nav class="section-nav" id="sectionNav">
+        <button type="button" class="active" data-section="header">Header &amp; Hero</button>
+        <button type="button" data-section="newsletter">Newsletter</button>
+        <button type="button" data-section="about">About &amp; Roster</button>
+        <button type="button" data-section="gallery">Gallery</button>
+        <button type="button" data-section="faq">FAQ</button>
+        <button type="button" data-section="contact">Contact</button>
+        <button type="button" data-section="footer">Footer</button>
+        <button type="button" data-section="media">Media Library</button>
+      </nav>
+      <div class="sidebar-footer"><a class="secondary" href="../" target="_blank" rel="noreferrer">Open Live Site</a><button type="button" id="logoutButton" class="secondary">Log Out</button></div>
+    </aside>
+    <main class="editor-pane">
+      <div class="editor-toolbar"><div><h1 id="editorTitle">Header &amp; Hero</h1><div class="save-state" id="saveState">All changes saved locally</div></div><button type="button" class="secondary" id="discardButton">Discard</button></div>
+      <form id="editorForm">
+        <div class="editor-scroll">
+          <div class="editor-section active" data-editor-section="header">
+            <div class="section-header">Header &amp; Hero</div>
+            <div class="field-grid">
+              <label class="span-2">Brand Name<input type="text" name="brandName"></label>
+              <label>Hero Kicker<input type="text" name="heroKicker"></label><label>Hero Title Line 1<input type="text" name="heroTitleLine1"></label>
+              <label>Hero Title Line 2<input type="text" name="heroTitleLine2"></label><label class="span-2">Hero Tagline<textarea name="heroTagline"></textarea></label>
+              <label class="span-2">Background Video URL<input type="text" name="heroVideoUrl" placeholder="https://example.com/video.mp4"></label>
+              <label class="span-2">Browse video file<input type="file" class="media-upload" accept="video/*" data-target="heroVideoUrl"></label>
+            </div>
+          </div>
+          <div class="editor-section" data-editor-section="newsletter">
+            <div class="section-header">Newsletter</div>
+            <div class="field-grid"><label>Signup Title<input type="text" name="signupTitle"></label><label>Success Message<input type="text" name="signupSuccess"></label><label class="span-2">Signup Description<textarea name="signupDescription"></textarea></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="about">
+            <div class="section-header">About</div><div class="field-grid"><label class="span-2">About Title<input type="text" name="aboutTitle"></label><label class="span-2">About Description<textarea name="aboutDescription"></textarea></label></div>
+            <div class="section-header" style="margin-top:22px">Player Cards</div><button type="button" class="secondary add-list-item" data-list="players">Add Player</button> <button type="button" class="secondary remove-list-item" data-list="players">Remove Last Player</button>
+            <div class="field-grid" data-list-container="players" style="margin-top:12px"><label>Player 1 Name<input type="text" name="player1Name"></label><label>Player 1 Role<input type="text" name="player1Role"></label><label class="span-2">Player 1 Photo<input type="text" name="player1Photo"><input type="file" class="media-upload" accept="image/*" data-target="player1Photo"></label><label class="span-2">Player 1 Bio<textarea name="player1Bio"></textarea></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="gallery">
+            <div class="section-header">Gallery</div><div class="field-grid"><label class="span-2">Gallery Title<input type="text" name="galleryTitle"></label><label class="span-2">Gallery Description<textarea name="galleryDescription"></textarea></label></div>
+            <div class="section-header" style="margin-top:22px">Gallery Images</div><button type="button" class="secondary add-list-item" data-list="gallery">Add Photo</button> <button type="button" class="secondary remove-list-item" data-list="gallery">Remove Last Photo</button>
+            <div class="field-grid" data-list-container="gallery" style="margin-top:12px"><label class="span-2">Gallery 1 Image<input type="text" name="gallery1Src"><input type="file" class="media-upload" accept="image/*" data-target="gallery1Src"></label><label class="span-2">Gallery 1 Alt Text<input type="text" name="gallery1Alt"></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="faq">
+            <div class="section-header">FAQ</div><div class="field-grid"><label class="span-2">FAQ Title<input type="text" name="faqTitle"></label><label class="span-2">FAQ Intro<textarea name="faqIntro"></textarea></label></div>
+            <div class="section-header" style="margin-top:22px">Questions</div><button type="button" class="secondary add-list-item" data-list="faq">Add FAQ</button> <button type="button" class="secondary remove-list-item" data-list="faq">Remove Last FAQ</button>
+            <div class="field-grid" data-list-container="faq" style="margin-top:12px"><label>FAQ 1 Question<input type="text" name="faq1Question"></label><label>FAQ 1 Answer<textarea name="faq1Answer"></textarea></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="contact">
+            <div class="section-header">Contact</div>
+            <div class="field-grid"><label class="span-2">Contact Title<input type="text" name="contactTitle"></label><label class="span-2">Contact Description<textarea name="contactDescription"></textarea></label><label>Email<input type="text" name="email"></label><label>Phone<input type="text" name="phone"></label><label>Home Court<input type="text" name="homeCourt"></label><label>Practice Info<input type="text" name="practice"></label><label>Social 1 Label<input type="text" name="social1Label"></label><label>Social 1 URL<input type="text" name="social1Url"></label><label>Social 2 Label<input type="text" name="social2Label"></label><label>Social 2 URL<input type="text" name="social2Url"></label><label>Social 3 Label<input type="text" name="social3Label"></label><label>Social 3 URL<input type="text" name="social3Url"></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="footer">
+            <div class="section-header">Footer</div><div class="field-grid"><label class="span-2">Footer Name<input type="text" name="footerName"></label><label class="span-2">Footer Copy<textarea name="footerCopy"></textarea></label></div>
+          </div>
+          <div class="editor-section" data-editor-section="media">
+            <div class="section-header">Media Library</div><label>Upload a file<input type="file" id="libraryUpload"></label><div id="mediaGrid" class="media-grid" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div class="editor-footer"><div id="saveMessage" class="status" aria-live="polite"></div><button type="submit" class="primary">Publish Changes</button></div>
+      </form>
+    </main>
+    <aside class="preview-pane">
+      <div class="preview-toolbar"><strong>Live Preview</strong><div class="device-switch"><button type="button" class="active" data-device="desktop">PC</button><button type="button" data-device="tablet">T</button><button type="button" data-device="mobile">M</button></div></div>
+      <div class="preview-wrap"><iframe id="previewFrame" class="preview-frame" src="../"></iframe></div>
+    </aside>
+  </div>
+  <script src="app.js"></script>
+</body>
 </html>

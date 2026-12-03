@@ -149,4 +149,10 @@
     .catch(function () {
       console.warn("Using fallback content. Add the admin content flow to customize the site.");
     });
+
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) return;
+    if (!event.data || event.data.type !== "volleyball-preview") return;
+    applyData(event.data.data);
+  });
 })();
