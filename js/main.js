@@ -86,7 +86,7 @@
       meshGroup.appendChild(l2);
     }
     meshGroup.querySelectorAll("line").forEach(function (line) {
-      line.setAttribute("stroke", "#ffffff");
+      line.setAttribute("stroke", "#7892b7");
       line.setAttribute("stroke-width", "1");
     });
   }
